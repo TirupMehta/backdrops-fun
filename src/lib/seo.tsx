@@ -3,14 +3,9 @@ import { FAMILY_LABEL, type BackgroundMeta } from "@/lib/registry";
 
 /**
  * The public address, used for canonical links, the sitemap and share images.
- * Set SITE_URL to override it. On Vercel the production domain is picked up by itself.
+ * Running your own copy? Set SITE_URL to your address.
  */
-export const SITE_URL = (
-  process.env.SITE_URL ||
-  (process.env.VERCEL_PROJECT_PRODUCTION_URL
-    ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
-    : "http://localhost:3000")
-).replace(/\/+$/, "");
+export const SITE_URL = (process.env.SITE_URL || "https://backdrops.fun").replace(/\/+$/, "");
 
 export const SITE_NAME = "Backdrops";
 export const abs = (path: string) => `${SITE_URL}${path === "/" ? "" : path}`;
