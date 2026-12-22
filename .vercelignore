@@ -1,0 +1,18 @@
+# Never uploaded to Vercel. This file replaces .gitignore for deploys.
+node_modules
+.next
+.git
+.rec
+.env*
+content/videos
+content/originals
+promo
+public/Backdroplogo.webp
+tsconfig.tsbuildinfo
+public/DotScenes
+public/SpectrumFlow.zip
+public/*.zip
+public/*.chatgptdownload
+public/MotionAtlas
+public/Cat-and-Bird
+public/PullLamp

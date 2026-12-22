@@ -1,0 +1,343 @@
+@import "tailwindcss";
+
+:root {
+  --bg: oklch(0.2 0.003 264);
+  --fg: oklch(0.96 0.003 264);
+  --muted: oklch(0.68 0.01 264);
+  --line: oklch(0.5676 0.01 264 / 0.24);
+  --fill: oklch(0.5676 0.01 264 / 0.12);
+  --fill-hover: oklch(0.5676 0.01 264 / 0.24);
+  --tag: oklch(0.62 0.01 264);
+}
+
+/* Registered so the light can travel around the chrome rims. */
+@property --spin {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-fg: var(--fg);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-fill: var(--fill);
+  --color-fill-hover: var(--fill-hover);
+  --color-tag: var(--tag);
+  --font-sans: var(--font-instrument), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-plex-mono), ui-monospace, monospace;
+}
+
+html {
+  color-scheme: dark;
+  background: var(--bg);
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  color: var(--fg);
+  background: var(--bg);
+  font-family: var(--font-sans);
+}
+
+:focus-visible {
+  outline: 2px solid var(--fg);
+  outline-offset: 3px;
+}
+
+@layer components {
+  /* Questions: a round plus that turns into a filled minus. */
+  .faq { interpolate-size: allow-keywords; }
+  .faq::details-content {
+    height: 0;
+    overflow: clip;
+    transition: height 0.3s ease, content-visibility 0.3s allow-discrete;
+  }
+  .faq[open]::details-content { height: auto; }
+  .faq-sign {
+    position: relative;
+    flex: none;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    color: var(--fg);
+    background: var(--fill);
+    transition: background 0.2s, color 0.2s;
+  }
+  .faq summary:hover .faq-sign { background: var(--fill-hover); }
+  .faq[open] .faq-sign { color: var(--bg); background: var(--fg); }
+  .faq-sign::before,
+  .faq-sign::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    margin: auto;
+    width: 10px;
+    height: 1.5px;
+    background: currentColor;
+    transition: rotate 0.3s ease;
+  }
+  .faq-sign::after { rotate: 90deg; }
+  .faq[open] .faq-sign::after { rotate: 0deg; }
+  @media (prefers-reduced-motion: reduce) {
+    .faq::details-content, .faq-sign, .faq-sign::after { transition: none; }
+  }
+
+  /* Floating header capsule. Add .capsule-chrome for the chrome rim. */
+  .capsule {
+    border: 2px solid var(--line);
+    border-radius: 32px; /* half the bar height, so it stays tidy when the phone menu opens */
+    padding: 4px;
+    background: oklch(0.2 0.003 264 / 0.8);
+    -webkit-backdrop-filter: blur(64px);
+    backdrop-filter: blur(64px);
+  }
+
+  /* Hero: everything sits on one square grid. --cols changes with the screen and
+     every block is a whole number of cells, so text and lines always line up. */
+  .hero {
+    --cols: 6;
+    overflow-x: clip;
+    container-type: inline-size;
+    max-width: 1680px;
+    margin: 0 auto 12px;
+  }
+  .hero-grid {
+    --cell: calc(100cqw / var(--cols));
+    display: grid;
+    grid-template-columns: repeat(var(--cols), var(--cell));
+    grid-template-rows: calc(var(--cell) * 2) var(--cell) calc(var(--cell) * 2) calc(var(--cell) * 2);
+    border-bottom: 1px solid var(--line);
+    background-image:
+      linear-gradient(to right, var(--line) 1px, transparent 1px),
+      linear-gradient(to bottom, var(--line) 1px, transparent 1px);
+    background-size: var(--cell) var(--cell);
+    background-position: -1px 0;
+  }
+  .hero-lead,
+  .hero-word,
+  .hero-copy {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-left: -1px;
+    background: var(--bg);
+  }
+  .hero-lead {
+    grid-row: 2;
+    grid-column: 2 / -2;
+    border: 1px solid var(--line);
+    border-bottom: 0;
+    font-size: clamp(22px, 2.6vw, 38px);
+    letter-spacing: -0.03em;
+  }
+  .hero-word {
+    position: relative;
+    grid-row: 3;
+    border: 1px solid oklch(0.5676 0.01 264 / 0.6);
+    padding: 0 12px;
+  }
+  .hero-copy {
+    grid-row: 4;
+    border-top: 0;
+    padding: 0 24px;
+    text-align: center;
+    text-wrap: balance;
+    font-size: 17px;
+    line-height: 1.6;
+    color: var(--muted);
+  }
+  /* Small crosses where the frame meets the grid. */
+  .hero-word::before,
+  .hero-word::after {
+    content: "";
+    position: absolute;
+    inset: -7px;
+    pointer-events: none;
+    background:
+      linear-gradient(var(--fg) 0 0) 6px 0 / 1px 13px,
+      linear-gradient(var(--fg) 0 0) 0 6px / 13px 1px,
+      linear-gradient(var(--fg) 0 0) calc(100% - 6px) 0 / 1px 13px,
+      linear-gradient(var(--fg) 0 0) 100% 6px / 13px 1px;
+    background-repeat: no-repeat;
+  }
+  .hero-word::after {
+    transform: scaleY(-1);
+  }
+  @media (min-width: 768px) {
+    .hero {
+      --cols: 8;
+    }
+    .hero-grid {
+      grid-template-rows: var(--cell) var(--cell) calc(var(--cell) * 2) var(--cell);
+    }
+    .hero-lead {
+      grid-column: 4 / span 2;
+    }
+    .hero-word {
+      grid-column: 2 / -2;
+      padding: 0 20px;
+    }
+    .hero-copy {
+      grid-column: 2 / -2;
+    }
+  }
+  @media (min-width: 1024px) {
+    .hero {
+      --cols: 12;
+    }
+    .hero-lead {
+      grid-column: 6 / span 2;
+    }
+    .hero-word {
+      grid-column: 3 / -3;
+    }
+    .hero-copy {
+      grid-column: 4 / -4;
+    }
+  }
+
+  .btn {
+    display: inline-flex;
+    height: 56px;
+    flex-shrink: 0;
+    cursor: pointer;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    border-radius: 9999px;
+    padding: 0 24px;
+    font-size: 16px;
+    font-weight: 450;
+    white-space: nowrap;
+    transition: background-color 0.2s ease-out, opacity 0.2s ease-out, transform 0.15s ease-out;
+  }
+  .btn:active {
+    transform: scale(0.97);
+  }
+  /* Liquid chrome rim: white-hot highlights that split into blue, cyan and
+     orange before falling into dark metal. ::before is the rim, ::after its bloom. */
+  .chrome,
+  .capsule {
+    position: relative;
+  }
+  .chrome::before,
+  .capsule-chrome::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    padding: 2px;
+    pointer-events: none;
+    background: conic-gradient(
+      from calc(var(--spin) + var(--phase, 300deg)),
+      #fff 0deg,
+      #ffe6a8 14deg,
+      #ff7a3c 23deg,
+      #7a1c2c 31deg,
+      #34363e 44deg,
+      #34363e 68deg,
+      #2438ff 82deg,
+      #46d8ff 92deg,
+      #ecffdc 100deg,
+      #fff 112deg,
+      #b9c2d0 146deg,
+      #fff 174deg,
+      #ffd08a 186deg,
+      #ff5a3a 195deg,
+      #4a1a2a 206deg,
+      #34363e 218deg,
+      #34363e 238deg,
+      #2438ff 250deg,
+      #59e0ff 260deg,
+      #fff 274deg,
+      #b9c2d0 304deg,
+      #ff9ad0 322deg,
+      #7d8cff 334deg,
+      #bfefff 347deg,
+      #fff 360deg
+    );
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+    animation: spin-light 9s linear infinite paused;
+  }
+  .capsule-chrome::before {
+    inset: -2px;
+    animation-play-state: running;
+  }
+  .chrome::after,
+  .capsule-chrome::after {
+    content: "";
+    position: absolute;
+    inset: -2px;
+    border: 3px solid;
+    border-color: #fff3d6 #5f8dff #dfeaff #ff8a5c;
+    border-radius: inherit;
+    filter: blur(7px);
+    opacity: 0.32;
+    pointer-events: none;
+    transition: opacity 0.3s ease-out;
+  }
+
+  /* Fluid glass face: black, with iridescence pooling in two corners. */
+  .chrome {
+    color: #fff;
+    background:
+      radial-gradient(55% 85% at 0% 0%, rgb(196 222 255 / 0.6), rgb(98 140 255 / 0.34) 28%, rgb(226 130 200 / 0.24) 50%, rgb(255 150 80 / 0.12) 68%, transparent 84%),
+      radial-gradient(55% 85% at 100% 100%, rgb(255 240 225 / 0.55), rgb(240 150 205 / 0.32) 30%, rgb(90 130 255 / 0.24) 54%, rgb(80 220 255 / 0.1) 70%, transparent 84%),
+      #08080b;
+  }
+  .capsule-chrome {
+    border-color: transparent;
+  }
+  .btn-light {
+    background: var(--fg);
+    color: #000;
+  }
+  .btn-quiet {
+    background: var(--fill);
+    color: var(--fg);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .chrome:hover::before {
+      opacity: 1;
+      animation-duration: 3s;
+      animation-play-state: running;
+    }
+    .btn.chrome:hover::after {
+      opacity: 0.7;
+    }
+    .btn-light:hover {
+      background: #fff;
+    }
+    .btn-quiet:hover {
+      background: var(--fill-hover);
+    }
+  }
+}
+
+@keyframes spin-light {
+  to {
+    --spin: 360deg;
+  }
+}
+
+
+@media (prefers-reduced-motion: reduce) {
+  .btn {
+    transition: none;
+  }
+  .chrome::before,
+  .capsule-chrome::before {
+    animation: none;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
