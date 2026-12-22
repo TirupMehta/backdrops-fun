@@ -3,6 +3,11 @@
 Animated and 3D backgrounds for websites, given away free: the React code, an
 AI prompt and a video of each one.
 
+**[See them all at backdrops.fun](https://backdrops.fun)**: [3D](https://backdrops.fun/backgrounds/3d),
+[Three.js and WebGL](https://backdrops.fun/backgrounds/three-js),
+[React](https://backdrops.fun/backgrounds/react) and
+[video](https://backdrops.fun/backgrounds/video) backgrounds.
+
 The first few came from Palak Sharma's own live pages, with the headings, copy
 and buttons taken out so only the scene was left. The rest were made for this
 library.

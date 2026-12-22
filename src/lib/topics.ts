@@ -183,6 +183,51 @@ export const TOPICS: Topic[] = [
     faqs: [["Which one is the interactive grass background?", "Grass Field. It is built with Three.js, and the blades part around the cursor. Grass Footer uses the same meadow as a page footer, with butterflies, and Daisy Hollow adds hills full of flowers."]],
   },
   {
+    slug: "water",
+    name: "Water backgrounds",
+    title: "Free Animated Water & Ocean Backgrounds",
+    description: "Free animated water backgrounds for websites: rolling open sea, liquid metal waves, jellyfish, koi and a reef cave. Code, prompt and video for each.",
+    intro: [
+      "These are animated water backgrounds: open sea under a low sun, an ocean of liquid metal, glowing jellyfish-like bodies in black water, koi in a forest pool, and a reef cave full of fish.",
+      "In Sunlit Sea the sun follows the cursor, so moving to the right makes it set. In Medusa the cursor stirs the water itself.",
+    ],
+    pick: any("sunlit-sea", "opaline", "medusa", "koi-pond", "sunken-cave", "cloud-mirror", "glow-petals", "still-lotus"),
+    faqs: [
+      ["Which one looks most like a real ocean?", "Sunlit Sea. Its waves move at the speeds real water gives them, with a path of sunlight glittering across the swell. Opaline has the same rolling water made of midnight blue liquid metal."],
+      ["Do the water backgrounds loop?", "Yes. Each one also downloads as an MP4 that repeats without a visible jump."],
+    ],
+  },
+  {
+    slug: "clouds",
+    name: "Cloud and sky backgrounds",
+    title: "Free Animated Cloud & Sky Backgrounds",
+    description: "Free animated cloud and sky backgrounds: moonlit cumulus, a glowing sunset tower, reflected clouds and a stitched sky. Code, prompt and video.",
+    intro: [
+      "These backgrounds are built around clouds: moonlit cumulus under a field of stars, a coral cloud tower lit from inside, a black-and-white cloudscape, and a towering cloud mirrored in dark water.",
+      "Nocturne and Afterglow are real volumes, not flat pictures. Each point is shaded by how much cloud lies between it and the light, and the cursor moves that light around.",
+    ],
+    pick: any("nocturne", "afterglow", "moonlit-cumulus", "cloud-mirror", "sunstitch", "daisy-hollow", "cerulean"),
+    faqs: [
+      ["Which cloud background suits a dark website?", "Nocturne, which is soft moonlit cloud on a deep navy sky, or Moonlit Cumulus, which is entirely black and white."],
+      ["Is there one for a sunset?", "Afterglow has a coral and rose cloud tower on an indigo sky. For a sunset over water, use Sunlit Sea and move the cursor to the right."],
+    ],
+  },
+  {
+    slug: "flowers",
+    name: "Flower backgrounds",
+    title: "Free Animated Flower Backgrounds",
+    description: "Free animated flower backgrounds: daisy hills, a violet tree in blossom, glowing petals, poppies and a lotus. Code, prompt and video for each.",
+    intro: [
+      "These are animated flower backgrounds: a hill of daisies and pink wildflowers, a blossoming tree above lavender, dark petals rolling through deep water, and a train crossing a field of cosmos.",
+      "Silver Cosmos, Twin Poppies and Still Lotus take another route. Each flower is drawn as a fixed grid of tiny silver characters on black, and it still bends in the breeze.",
+    ],
+    pick: (b) => b.family === "flowers" || any("daisy-hollow", "lilac-dusk", "cosmos-express", "clover-sky", "moon-meadow")(b),
+    faqs: [
+      ["Do the flowers react to the cursor?", "Some do. The grass in Daisy Hollow and the lavender in Lilac Dusk part around it, the leaves in Clover Sky bend with it, and the nearest petals in Glow Petals roll away."],
+      ["Which one works as a page background?", "Glow Petals is the simplest behind text, because it is dark and even from edge to edge."],
+    ],
+  },
+  {
     slug: "dither",
     name: "Dither and ASCII backgrounds",
     title: "Free Dither & ASCII Backgrounds",
@@ -204,7 +249,7 @@ export const TOPICS: Topic[] = [
     description: "Free abstract animated backgrounds: liquid metal, glass, silk, light trails and gold glitter for hero sections and landing pages.",
     intro: [
       "These abstract backgrounds are light, glass, fabric and liquid metal in slow motion. With no clear subject, they add movement without pulling attention from your copy.",
-      "Selvedge, Glow Petals, Medusa and Cerulean fill any box edge to edge, which makes them the simplest choice for a wide hero. The others keep their own frame on a matching colour.",
+      "Selvedge, Glow Petals, Medusa, Cerulean, Prism, Opaline and Aurum fill any box edge to edge, which makes them the simplest choices for a wide hero.",
     ],
     pick: any("cerulean", "medusa", "glow-petals", "selvedge", "opal-silk", "duet", "lucent", "prism", "opaline", "aurum", "lightfall", "emberwave", "perihelion", "vesper", "event-horizon"),
     faqs: [["Which background works best behind text?", "Pick one with a large quiet area and place your text there. A half-transparent dark layer between the scene and the text keeps the contrast steady while the background moves."]],

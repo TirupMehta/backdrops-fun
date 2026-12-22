@@ -31,6 +31,16 @@ export function pageMeta({
   };
 }
 
+/** The start of a text, ended at a natural break. Search results cut descriptions off at about 155 characters. */
+export function shorten(text: string, most: number) {
+  if (text.length <= most) return text;
+  const start = text.slice(0, most - 1);
+  const sentence = start.lastIndexOf(". ");
+  if (sentence > most / 2) return start.slice(0, sentence + 1);
+  const pause = start.lastIndexOf(", ");
+  return `${start.slice(0, pause > most / 2 ? pause : start.lastIndexOf(" "))}…`;
+}
+
 export const previewImage = (b: BackgroundMeta) => ({
   url: `/previews/${b.slug}.jpg`,
   width: 960,

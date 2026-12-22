@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import FullView from "@/components/ui/FullView";
 import { buildPrompt } from "@/content/prompts";
 import { BACKGROUNDS, FAMILY_LABEL } from "@/lib/registry";
-import { abs, AUTHOR, breadcrumbs, JsonLd, pageMeta, previewImage } from "@/lib/seo";
+import { abs, AUTHOR, breadcrumbs, JsonLd, pageMeta, previewImage, shorten } from "@/lib/seo";
 import { engineOf, packagesOf, topicsOf } from "@/lib/topics";
 
 export function generateStaticParams() {
@@ -17,7 +17,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const gets = meta.previewOnly ? "Watch it live." : meta.videoOnly ? "Free prompt and video." : "Free React code, prompt and video.";
   return pageMeta({
     title: `${meta.name}: Free Animated ${FAMILY_LABEL[meta.family]} Background`,
-    description: `${meta.description} ${gets}`,
+    description: `${shorten(meta.description, 154 - gets.length)} ${gets}`,
     path: `/${meta.slug}`,
     image: previewImage(meta),
   });
