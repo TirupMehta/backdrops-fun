@@ -55,9 +55,9 @@ const SECTIONS: { id: string; title: string; body: ReactNode[] }[] = [
     title: "Sponsoring and tips",
     body: [
       <>
-        If you sponsor Backdrops, the product name, website and short line you type are sent to{" "}
-        <Out href="https://dodopayments.com/legal/privacy-policy">Dodo Payments</Out>, which runs the checkout. They come back to me with your order and
-        contact details, so I can put your card up and reply to you. Your product details are then shown publicly on the site.
+        If you sponsor Backdrops, the website link you type is sent to{" "}
+        <Out href="https://dodopayments.com/legal/privacy-policy">Dodo Payments</Out>, which runs the checkout. It comes back to me with your order and
+        contact details, so I can put your card up and reply to you. Your product&apos;s name, link and a short line about it are then shown publicly on the site.
       </>,
       <>
         Tips go through <Out href="https://buymeacoffee.com/privacy-policy">Buy Me a Coffee</Out>. In both cases you pay on their site, and your card number

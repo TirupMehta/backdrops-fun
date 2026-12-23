@@ -20,13 +20,6 @@ const PERKS = [
   ["Yours for good", "One payment keeps your slot for as long as the site is up. No renewals."],
 ];
 
-/** Dodo stores every metadata_ field with the payment, so the card's details arrive with the money. */
-const FIELDS = [
-  { label: "Product name", name: "metadata_product", type: "text", maxLength: 40, placeholder: "Acme" },
-  { label: "Website", name: "metadata_website", type: "url", maxLength: 200, placeholder: "https://acme.com" },
-  { label: "One short line", name: "metadata_blurb", type: "text", maxLength: 90, placeholder: "What it does, in a sentence.", wide: true },
-];
-
 export default function SponsorPage() {
   return (
     <>
@@ -49,21 +42,20 @@ export default function SponsorPage() {
         </dl>
         {LEFT > 0 ? (
           <form action={SPONSOR_CHECKOUT} method="get" target="_blank" className="mt-6 border-t-2 border-line pt-8">
-            <h2 className="text-[22px] font-[450]">What goes on your card</h2>
             <input type="hidden" name="quantity" value="1" />
-            <div className="mt-5 grid gap-4 sm:grid-cols-2">
-              {FIELDS.map(({ label, wide, ...field }) => (
-                <label key={field.name} className={`grid gap-2 text-[15px] ${wide ? "sm:col-span-2" : ""}`}>
-                  {label}
-                  <input
-                    required
-                    autoComplete="off"
-                    className="h-12 w-full rounded-2xl border-2 border-line bg-transparent px-4 text-[16px] outline-none placeholder:text-muted focus-visible:border-fg"
-                    {...field}
-                  />
-                </label>
-              ))}
-            </div>
+            {/* Dodo stores every metadata_ field with the payment, so the link arrives with the money. */}
+            <label className="grid gap-3 text-[22px] font-[450]">
+              Your website link
+              <input
+                required
+                type="url"
+                name="metadata_website"
+                maxLength={200}
+                placeholder="https://acme.com"
+                autoComplete="off"
+                className="h-12 w-full rounded-2xl border-2 border-line bg-transparent px-4 text-[16px] font-normal outline-none placeholder:text-muted focus-visible:border-fg"
+              />
+            </label>
             <div className="mt-6 flex flex-wrap gap-3">
               <button type="submit" className="btn chrome">
                 Sponsor for ${SPONSOR_PRICE}
@@ -73,7 +65,7 @@ export default function SponsorPage() {
               </Link>
             </div>
             <p className="mt-6 text-[15px] leading-relaxed text-muted">
-              You pay on Dodo Payments&apos; secure checkout. Your card goes up within a day or two.
+              The link is all we need. You pay on Dodo Payments&apos; secure checkout, and your card will be visible within 24 hours.
             </p>
           </form>
         ) : (
