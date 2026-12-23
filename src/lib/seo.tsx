@@ -15,7 +15,7 @@ export function pageMeta({
   title,
   description,
   path,
-  image = { url: "/og.jpg", width: 1200, height: 630, alt: "Backdrops: free animated 3D backgrounds for websites" },
+  image = { url: "/og.jpg?v=2", width: 1200, height: 630, alt: "Backdrops: free animated 3D backgrounds for websites" },
 }: {
   title: string;
   description: string;
