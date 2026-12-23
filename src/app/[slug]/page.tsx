@@ -23,6 +23,8 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   });
 }
 
+const named = ({ slug, name }: { slug: string; name: string }) => ({ slug, name });
+
 /* Every background is prerendered. Anything else is answered before the page streams, so it gets a real 404. */
 export default async function Page({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
@@ -62,7 +64,7 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
       packages={packagesOf(meta)}
       topics={topics.map(({ slug, name }) => ({ slug, name }))}
       promptText={meta.previewOnly ? null : buildPrompt(meta)}
-      neighbours={{ prev: BACKGROUNDS[(i - 1 + n) % n], next: BACKGROUNDS[(i + 1) % n] }}
+      neighbours={{ prev: named(BACKGROUNDS[(i - 1 + n) % n]), next: named(BACKGROUNDS[(i + 1) % n]) }}
       backdrop={Array.from({ length: 9 }, (_, k) => BACKGROUNDS[(i + 1 + k) % n].slug)}
     />
     </>

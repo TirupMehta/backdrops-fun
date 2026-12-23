@@ -729,8 +729,8 @@ function createScene(
 
 export function DitherValley({
   word = '',
-  landSrc = '/images/footer/valley-land.webp',
-  skySrc = '/images/footer/valley-sky.webp',
+  landSrc = '/images/footer/valley-land.avif',
+  skySrc = '/images/footer/valley-sky.avif',
 }: DitherValleyProps) {
   const rootRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);

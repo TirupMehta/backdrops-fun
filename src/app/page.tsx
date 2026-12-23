@@ -41,7 +41,7 @@ export default function Home() {
           faqPage(FAQS),
         ]}
       />
-      <Gallery items={BACKGROUNDS}>
+      <Gallery items={BACKGROUNDS.map(({ slug, name, family, description, videoOnly, previewOnly }) => ({ slug, name, family, description, videoOnly, previewOnly }))}>
         <section className="mx-auto max-w-[960px] px-6 pt-28">
           <h2 className="text-[28px] tracking-[-0.02em]">Find a background</h2>
           <TopicLinks />

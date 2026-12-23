@@ -31,7 +31,7 @@ export default function FullView({
   promptText,
 }: {
   meta: BackgroundMeta;
-  neighbours: { prev: BackgroundMeta; next: BackgroundMeta };
+  neighbours: Record<"prev" | "next", { slug: string; name: string }>;
   /** Slugs whose previews fill the blurred gallery behind the scene. */
   backdrop: string[];
   /** What the scene is drawn with, e.g. "WebGL". */

@@ -2,7 +2,13 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
-  images: { formats: ["image/avif", "image/webp"] },
+  images: {
+    formats: ["image/avif", "image/webp"],
+    // The stills are 960 px wide, so larger sizes would only repeat them.
+    deviceSizes: [640, 828, 1080],
+    imageSizes: [64, 128, 256, 384],
+    minimumCacheTTL: 604800,
+  },
   async headers() {
     return [
       {
@@ -16,7 +22,7 @@ const nextConfig: NextConfig = {
       },
       {
         // The clips and stills come straight from the CDN. Browsers keep them for a day, then refresh in the background.
-        source: "/previews/:file",
+        source: "/:dir(previews|showcase|images)/:file*",
         headers: [{ key: "Cache-Control", value: "public, max-age=86400, stale-while-revalidate=604800" }],
       },
       {

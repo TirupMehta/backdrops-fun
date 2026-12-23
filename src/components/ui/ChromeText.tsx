@@ -117,8 +117,9 @@ function paintChrome(canvas: HTMLCanvasElement, word: string) {
 
 function animateChrome(canvas: HTMLCanvasElement, word: string) {
   const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
-  let draw = paintChrome(canvas, word),
-    visible = true,
+  // Built when the word first comes near the screen, so one further down costs nothing until then.
+  let draw: ReturnType<typeof paintChrome>,
+    visible = false,
     frame = 0,
     last = 0,
     time = 0;
@@ -146,7 +147,8 @@ function animateChrome(canvas: HTMLCanvasElement, word: string) {
   }
   function tick(now: number) {
     const dt = Math.min(0.05, (now - last) / 1000);
-    if (dt >= 1 / 65) {
+    // The slow drift is just as smooth at 30 frames a second. The cursor gets the full rate.
+    if (dt >= (target || strength > 0.01 || pulse < 2 ? 1 / 65 : 1 / 33)) {
       last = now;
       time += dt;
       pulse += dt;
@@ -161,6 +163,7 @@ function animateChrome(canvas: HTMLCanvasElement, word: string) {
   function sync() {
     cancelAnimationFrame(frame);
     if (!visible || document.hidden) return;
+    draw ??= paintChrome(canvas, word);
     if (reduced.matches) draw?.(0, 0.5, 0.5, 0, 10);
     else frame = requestAnimationFrame(tick);
   }
@@ -168,13 +171,13 @@ function animateChrome(canvas: HTMLCanvasElement, word: string) {
   const size = new ResizeObserver(() => {
     if (width === canvas.clientWidth) return;
     width = canvas.clientWidth;
-    draw = paintChrome(canvas, word);
+    draw = undefined;
     sync();
   });
   const view = new IntersectionObserver(([entry]) => {
     visible = entry.isIntersecting;
     sync();
-  });
+  }, { rootMargin: "200px" });
   size.observe(canvas);
   view.observe(canvas);
   canvas.addEventListener("pointermove", move);
@@ -183,7 +186,6 @@ function animateChrome(canvas: HTMLCanvasElement, word: string) {
   canvas.addEventListener("pointercancel", leave);
   reduced.addEventListener("change", sync);
   document.addEventListener("visibilitychange", sync);
-  sync();
   return () => {
     cancelAnimationFrame(frame);
     size.disconnect();

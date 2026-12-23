@@ -7,7 +7,7 @@
  * Fills its container; give the parent a height. Nothing to strip: the original
  * is the scene alone.
  *
- * Needs two images in public/showcase/: koi-wide.webp and koi-tall.webp. It picks
+ * Needs two images in public/showcase/: koi-wide.avif and koi-tall.avif. It picks
  * whichever matches the shape of its container.
  */
 import * as React from "react";
@@ -1134,5 +1134,5 @@ export default function KoiPond({
 
 // The two paintings the pond is built from, served as files so the
 // component itself stays small.
-const TALL = "/showcase/koi-tall.webp";
-const WIDE = "/showcase/koi-wide.webp";
+const TALL = "/showcase/koi-tall.avif";
+const WIDE = "/showcase/koi-wide.avif";

@@ -319,7 +319,7 @@ export const BACKGROUNDS: BackgroundMeta[] = [
   },
   {
     slug: "koi-pond",
-    assets: ["/showcase/koi-wide.webp", "/showcase/koi-tall.webp"],
+    assets: ["/showcase/koi-wide.avif", "/showcase/koi-tall.avif"],
     name: "Koi Pond",
     family: "water",
     file: "KoiPondFill.tsx",
@@ -417,7 +417,7 @@ export const BACKGROUNDS: BackgroundMeta[] = [
   },
   {
     slug: "dither-valley",
-    assets: ["/images/footer/valley-land.webp", "/images/footer/valley-sky.webp"],
+    assets: ["/images/footer/valley-land.avif", "/images/footer/valley-sky.avif"],
     name: "Dither Valley",
     family: "meadow",
     file: "DitherValley.tsx",

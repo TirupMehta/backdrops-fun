@@ -25,8 +25,8 @@ import Scene from "./scenes/DitherValley";
  */
 export default function DitherValley({
   word = "",
-  landSrc = "/images/footer/valley-land.webp",
-  skySrc = "/images/footer/valley-sky.webp",
+  landSrc = "/images/footer/valley-land.avif",
+  skySrc = "/images/footer/valley-sky.avif",
   className = "",
 }: {
   /** Empty by default. Set it to stand a lowercase, heavy mark behind the ridge. */

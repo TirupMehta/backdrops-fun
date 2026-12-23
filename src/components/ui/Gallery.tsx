@@ -14,8 +14,11 @@ import { COPY_LABEL, useCopySource } from "@/lib/useCopySource";
 const ROUND =
   "grid h-9 w-9 shrink-0 cursor-pointer place-items-center rounded-full bg-fill text-muted transition-colors hover:bg-fill-hover hover:text-fg";
 
+/** The few facts a card shows. The rest of a background's details stay on the server. */
+export type CardMeta = Pick<BackgroundMeta, "slug" | "name" | "family" | "description" | "videoOnly" | "previewOnly">;
+
 /** A framed preview with its name and actions underneath, after the RewampUI archive cards. */
-function Card({ meta, first }: { meta: BackgroundMeta; first: boolean }) {
+function Card({ meta, first }: { meta: CardMeta; first: boolean }) {
   const { state, warm, copy } = useCopySource(meta.slug, meta.videoOnly ? "prompt" : "source");
 
   return (
@@ -67,7 +70,7 @@ function Card({ meta, first }: { meta: BackgroundMeta; first: boolean }) {
 type Filter = Family | "all";
 
 /** One row of categories. Centred on desktop, scrolls sideways on smaller screens. */
-function Filters({ items, active, onChange }: { items: BackgroundMeta[]; active: Filter; onChange: (f: Filter) => void }) {
+function Filters({ items, active, onChange }: { items: CardMeta[]; active: Filter; onChange: (f: Filter) => void }) {
   return (
     <div
       role="group"
@@ -98,7 +101,7 @@ function Filters({ items, active, onChange }: { items: BackgroundMeta[]; active:
 }
 
 /** A stack of full-width cards that lifts like a curtain off the sponsor section. */
-export default function Gallery({ items, children }: { items: BackgroundMeta[]; children?: ReactNode }) {
+export default function Gallery({ items, children }: { items: CardMeta[]; children?: ReactNode }) {
   const [active, setActive] = useState<Filter>("all");
   const groups = FAMILIES.filter((f) => active === "all" || active === f)
     .map((family) => ({ family, list: items.filter((i) => i.family === family) }))

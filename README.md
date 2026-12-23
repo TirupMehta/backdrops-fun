@@ -53,7 +53,7 @@ Most backgrounds need nothing. The ones that do:
 
 - `three` — Grass Field, Grass Footer, Lilac Dusk, Glow Petals, Daisy Hollow
 - `framer-motion` — Grass Footer's butterflies, Flat Meadow
-- Dither Valley needs `public/images/footer/valley-{land,sky}.webp`
+- Dither Valley needs `public/images/footer/valley-{land,sky}.avif`
 
 ## House rules
 
