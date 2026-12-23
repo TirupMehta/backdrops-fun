@@ -29,7 +29,12 @@ const SECTIONS: { id: string; title: string; body: ReactNode[] }[] = [
     id: "collect",
     title: "What this site collects",
     body: [
-      "Very little. There are no accounts, no analytics and no advertising trackers, and the site sets no cookies.",
+      "Very little. There are no accounts and no advertising trackers, and the site sets no cookies.",
+      <>
+        To see which pages are useful, it uses <Out href="https://vercel.com/docs/analytics/privacy-policy">Vercel Web Analytics</Out>. For each visit that
+        records the page, the time, the site you came from, your rough location (country, region and city), and your browser, system and type of device. I see
+        totals, not individual people. Vercel tells visits apart with a code made from the request instead of a cookie, and discards it after 24 hours.
+      </>,
       "To stop anyone overloading the site, it counts how many prompts, code files and videos each visitor asks for. The count is kept against a scrambled (hashed) form of your IP address, never the address itself. Each count covers 10 minutes at most. After that it is no longer used, and it is cleared as the server makes room or restarts.",
       "If you close the sponsor card on the home page, your browser remembers that until you close the tab. That note stays on your device.",
     ],

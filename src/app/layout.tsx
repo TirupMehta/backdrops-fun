@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Analytics } from "@vercel/analytics/next";
 import { IBM_Plex_Mono, Instrument_Sans } from "next/font/google";
 import "./globals.css";
 import CommandPalette from "@/components/ui/CommandPalette";
@@ -28,6 +29,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body className="antialiased">
         {children}
         <CommandPalette />
+        {/* Page views, without cookies. Its script only exists on Vercel, so copies hosted elsewhere leave it out. */}
+        {process.env.VERCEL ? <Analytics /> : null}
       </body>
     </html>
   );
