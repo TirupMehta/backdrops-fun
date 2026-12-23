@@ -27,6 +27,7 @@ ${BACKGROUNDS.map((b) => `- [${b.name}](${abs(`/${b.slug}`)}): ${b.description} 
 
 - [Open source and licence](${abs("/pricing")})
 - [Sponsor](${abs("/sponsor")})
+- [Privacy policy, and where the ideas come from](${abs("/privacy")})
 `;
   return new Response(body, { headers: { "content-type": "text/plain; charset=utf-8" } });
 }

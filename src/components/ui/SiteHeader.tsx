@@ -1,5 +1,6 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useState } from "react";
 import { OPEN_SEARCH_EVENT } from "@/components/ui/CommandPalette";
@@ -89,3 +90,10 @@ export default function SiteHeader({ active }: { active?: "library" | "pricing" 
     </header>
   );
 }
+
+/**
+ * The black hole behind the 404 page, downloaded only there. It lives in this
+ * file because a file of its own makes the bundler give every page a second
+ * copy of the header and footer.
+ */
+export const LostScene = dynamic(() => import("@/components/backgrounds/Singularity"));

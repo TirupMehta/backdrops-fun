@@ -18,11 +18,14 @@ const css = `
 .bd-footer .bd-meta{margin:clamp(40px,4.5%,80px) 0 clamp(32px,3.5%,64px);align-items:center;font-size:.94em}
 .bd-footer button{background:none;border:0;font:inherit;font-size:1.65em;width:44px;height:44px;cursor:pointer;color:white}
 .bd-footer canvas{display:block;width:102%;max-width:none;margin-left:-1%;height:auto;aspect-ratio:1000/245}
+.bd-footer .bd-legal{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:.2em 1.4em}
 .bd-footer .bd-brand,.bd-footer .bd-git{display:flex;align-items:center;gap:.44em}
 @media(pointer:coarse){
 .bd-footer nav{gap:0}
 .bd-footer nav strong{margin-bottom:.4em}
 .bd-footer nav a{display:flex;align-items:center;min-height:40px}
+.bd-footer .bd-legal{align-items:center}
+.bd-footer .bd-legal a{display:flex;align-items:center;min-height:40px}
 }
 @media(max-width:580px){
 .bd-footer{padding:32px 5% 18px}
@@ -85,7 +88,10 @@ export default function SiteFooter({
         >
           ↑
         </button>
-        <span>© Backdrops</span>
+        <span className="bd-legal">
+          <span>© 2026 Backdrops</span>
+          <Link href="/privacy">Privacy Policy</Link>
+        </span>
       </div>
       <ChromeText word="Backdrops" />
     </footer>

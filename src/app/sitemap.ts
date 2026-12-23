@@ -11,5 +11,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ...BACKGROUNDS.map((b) => ({ url: abs(`/${b.slug}`), images: [abs(`/previews/${b.slug}.jpg`)] })),
     { url: abs("/pricing") },
     { url: abs("/sponsor") },
+    { url: abs("/privacy") },
   ];
 }
