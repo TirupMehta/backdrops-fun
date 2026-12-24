@@ -40,16 +40,23 @@ float fbm(vec2 p){ return .5*noise(p)+.27*noise(p*2.03+7.)+.15*noise(p*4.1+3.)+.
 
 const vec2 N=vec2(-.5,.8660254);   // across the beach, toward the sea
 const vec2 TT=vec2(.8660254,.5);   // along the beach
-const float LAM=.22, PER=4.5;      // wavelength, seconds between crests
+const float LAM=.22, PER=3.5;      // wavelength, seconds between crests
 float shoreA(vec2 p){ return dot(p-vec2(.95,.22),TT); }
 // Distance out to sea from the mean waterline. The line wanders a little, as a real one does.
 float shoreQ(vec2 p){ vec2 d=p-vec2(.95,.22); float a=dot(d,TT);
   return dot(d,N)+.07*(noise(vec2(a*1.9,3.1))-.5)+.03*(noise(vec2(a*6.3,8.7))-.5); }
-float phase(float a,float q,float t){ return q/LAM+t/PER+.55*noise(vec2(a*1.7,q*1.1-t*.04)); }
+// Where in its cycle the water is. The swell lengthens and shortens along the beach and over time,
+// crests bow and kink, and the timing wanders, so no two waves arrive alike.
+float phase(float a,float q,float t){
+  float w=1.+.3*(noise(vec2(a*.9,t*.06))-.5);
+  return q/(LAM*w)+t/PER+.9*noise(vec2(a*2.3,q*1.1-t*.05))+.3*noise(vec2(a*6.1+3.,q*2.6-t*.09))+.2*sin(t*.31+a*1.3);
+}
+// Every wave has its own strength, chosen by which one it is.
+float strength(float ph){ return .4+1.0*hash(vec2(floor(ph),7.3)); }
 // Where the water reaches. Each crest throws it up the sand, then it slides back.
 float waterline(float a,float t){
-  float g=fract(phase(a,.1,t)-.9);
-  float s=smoothstep(0.,.08,g)*exp(-3.*g);
+  float ph=phase(a,.1,t)-.9, g=fract(ph);
+  float s=smoothstep(0.,.08,g)*exp(-3.*g)*strength(ph);
   return .012+.1*s*(.7+.3*noise(vec2(a*4.+t*.05,2.)));
 }
 float surf(float q){ return smoothstep(.09,.17,q)*(1.-smoothstep(.34,.6,q)); }
@@ -64,9 +71,9 @@ void main(){
   v*=exp(-1.1*uDt);
   float q=shoreQ(p), a=shoreA(p);
   // Each breaking crest shoves the water toward the sand.
-  float fr=fract(phase(a,q,uT));
+  float ph=phase(a,q,uT), fr=fract(ph);
   float crest=smoothstep(.5,.93,fr)*(1.-smoothstep(.93,.99,fr));
-  v+=-N*.55*crest*surf(q)*uDt;
+  v+=-N*.55*crest*strength(ph)*surf(q)*uDt;
   // Slow eddies, so still water is never quite still.
   float e=.03;
   vec2 c=vec2(fbm(p*3.+vec2(0,e)+uT*.03)-fbm(p*3.-vec2(0,e)+uT*.03),-(fbm(p*3.+vec2(e,0)+uT*.03)-fbm(p*3.-vec2(e,0)+uT*.03)))/(2.*e);
@@ -122,14 +129,14 @@ void main(){
   float h=hash(cell+floor(uT*24.)*vec2(.37,.71)), h2=hash(cell.yx*1.7+floor(uT*24.)*.13);
   float e=0.;
   // The surf: the breaking line lights up in patches, brighter where it is steeper.
-  float fr=fract(phase(a,q,uT));
+  float ph=phase(a,q,uT), fr=fract(ph), wv=strength(ph);
   float crest=smoothstep(.8,.95,fr)*(1.-smoothstep(.95,.995,fr));
   float spot=smoothstep(.32,.72,fbm(vec2(a*3.2+uT*.04,q*2.5)));
-  e=max(e,crest*surf(q)*spot*step(.55,h)*(.6+.8*h2));
+  e=max(e,crest*wv*surf(q)*spot*step(.55,h)*(.6+.8*h2));
   // Behind the crest the bore runs in as foam, churning, with plankton going off all through it.
   float foam=smoothstep(.3,.93,fr)*(1.-smoothstep(.93,.99,fr));
   float turb=smoothstep(.38,.72,fbm(vec2(a*16.,q*16.+uT*.7)));
-  e=max(e,foam*surf(q)*(.25+.75*spot)*turb*step(.8,h)*(.3+.6*h2));
+  e=max(e,foam*wv*surf(q)*(.25+.75*spot)*turb*step(.8,h)*(.3+.6*h2));
   // The rim of the swash, where the water is moving fastest over the sand.
   float dq=(waterline(a,uT)-waterline(a,uT-.12))/.12;
   float rim=exp(-pow((q-qw)/.007,2.))*smoothstep(.02,.25,abs(dq));
@@ -183,20 +190,39 @@ void main(){
   float far=clamp(q/1.2,0.,1.);
   vec3 sea=mix(vec3(.0045,.0125,.027),vec3(.0015,.0045,.012),far);
   sea+=(fbm(p*vec2(7.,9.)+vec2(uT*.04,0.))-.4)*.0045*vec3(.4,.8,1.);
-  float fr=fract(phase(a,q,uT));
+  float ph=phase(a,q,uT), fr=fract(ph);
   float crest=smoothstep(.55,.93,fr)*(1.-smoothstep(.93,.99,fr));
-  sea+=crest*smoothstep(.06,.2,q)*vec3(.006,.016,.03);
-  // Sand: cool grey, wetter and darker toward the water, with a little grain and wind ripple.
-  float grain=hash(floor(p*520.));
-  float ripple=.5+.5*sin(a*90.+fbm(p*6.)*9.);
-  vec3 dry=vec3(.06,.056,.066)*(.55+.5*fbm(p*16.)+.25*grain+.12*ripple);
-  vec3 sand=mix(dry,vec3(.0045,.0072,.013)*(.8+.4*grain),smoothstep(-.2,.05,q));
+  sea+=crest*strength(ph)*smoothstep(.06,.2,q)*vec3(.006,.016,.03);
+  // Sand, from above: pale warm grey with real grain. Fine speckle at pixel scale, a coarser mottling,
+  // wind ripples that fork and fade instead of running in even stripes, a few dark mineral grains and
+  // bright quartz flecks, and a ragged line of weed and shell where the highest wave stopped.
+  float g1=hash(floor(p*760.)), g2=hash(floor(p*250.)+11.);
+  float mottle=fbm(p*vec2(46.,38.)+3.);
+  float warp=fbm(p*5.+2.)*10.;
+  float rip=smoothstep(.35,.95,.5+.5*sin(a*62.+warp+3.*fbm(p*vec2(9.,2.)))) * smoothstep(.3,.7,fbm(p*vec2(6.,3.)+9.));
+  float dune=fbm(p*vec2(2.4,3.6)+4.);
+  vec3 dry=vec3(.150,.135,.125)*(.55+.55*mottle+.4*(g1-.5)+.2*(g2-.5)+.35*dune);
+  dry*=1.-.28*rip;                                   // ripple troughs sit in shade
+  dry+=vec3(.05,.045,.04)*rip*smoothstep(.4,.9,fbm(p*vec2(30.,8.)));   // and their crests catch the sky
+  dry*=.8+.45*smoothstep(0.,-.6,q);                  // paler up the beach, away from the damp
+  dry=mix(dry,vec3(.015,.014,.016),step(.988,g1)*.9);                  // dark mineral grain
+  dry+=vec3(.16,.17,.2)*step(.9975,hash(floor(p*760.)+5.));            // a fleck of quartz
+  float dampness=smoothstep(-.28,.015,q);
+  vec3 damp=vec3(.040,.040,.050)*(.7+.6*mottle+.3*(g1-.5));
+  // The wet band shines and mirrors the glow of the sky.
+  float sheen=smoothstep(-.12,.03,q)*(.45+.55*fbm(p*vec2(5.,9.)+uT*.02));
+  vec3 sand=mix(dry,damp,dampness)+vec3(.035,.06,.11)*sheen;
+  // The wrack line: a ragged scatter of dark weed and shell, right where the last big wave stopped.
+  float wr=exp(-pow((q+.13+.05*(noise(vec2(a*9.,5.))-.5))/.02,2.))*smoothstep(.5,.75,fbm(vec2(a*55.,q*60.)));
+  sand=mix(sand,vec3(.012,.013,.012),wr*.85);
+  // Lace left by the last wave.
+  sand+=vec3(.03,.045,.065)*exp(-pow((q-qw+.05)/.03,2.))*(.4+.6*fbm(p*vec2(30.,4.)));
   vec3 col=mix(sand,sea,water);
   vec2 g=texture(uG,vUv).xy;
   col+=ramp(g)*(.5+.5*water);
   col+=texture(uB1,vUv).rgb*.4+texture(uB2,vUv).rgb*.55;
   col=1.-exp(-col*1.25);
-  col*=1.-.55*pow(length(vUv-.5)*1.25,2.2);
+  col*=1.-.4*pow(length(vUv-.5)*1.25,2.2);
   col+=(hash(vUv*1600.+uT)-.5)/200.;
   color=vec4(col,1.);
 }`;
