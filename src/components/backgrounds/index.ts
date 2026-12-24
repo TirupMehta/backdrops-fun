@@ -16,6 +16,7 @@ export const COMPONENTS: Record<string, ComponentType<{ className?: string }>> =
   almost: dynamic(() => import("./Almost")),
   "koi-pond": dynamic(() => import("./KoiPondFill")),
   aurora: dynamic(() => import("./Aurora")),
+  "blue-swash": dynamic(() => import("./BlueSwash")),
   "space-tidal": dynamic(() => import("./SpaceTidal")),
   "space-meadow": dynamic(() => import("./SpaceMeadow")),
   "space-spiral": dynamic(() => import("./SpaceSpiral")),

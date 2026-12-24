@@ -6,7 +6,7 @@ import type { Faq } from "@/lib/seo";
 const THREE = ["grass-field", "grass-footer", "lilac-dusk", "glow-petals", "daisy-hollow"];
 const WEBGL = [
   "opal-silk", "selvedge", "perihelion", "cinder", "calypso", "vesper", "duet", "lucent",
-  "orbital-ascent", "koi-pond", "dither-valley", "medusa", "cerulean", "singularity",
+  "orbital-ascent", "koi-pond", "dither-valley", "medusa", "blue-swash", "cerulean", "singularity",
   "nocturne", "afterglow", "sunlit-sea", "milky-way", "orion-nebula", "opaline", "prism", "aurum",
 ];
 const MOTION = ["grass-footer", "flat-meadow-cat"];
@@ -86,7 +86,7 @@ export const TOPICS: Topic[] = [
     ],
     pick: (b) => !b.videoOnly && any(
       "pull-lamp", "quarter-turn", "event-horizon", "silver-cosmos", "twin-poppies", "still-lotus", "ascii-bird", "ascii-cat", "almost", "sunstitch", "emberwave",
-      "singularity", "medusa", "cerulean", "lilac-dusk", "glow-petals", "grass-field", "saturn", "space-spiral", "opal-silk", "perihelion",
+      "singularity", "medusa", "blue-swash", "cerulean", "lilac-dusk", "glow-petals", "grass-field", "saturn", "space-spiral", "opal-silk", "perihelion",
     )(b),
     faqs: [
       ["Is this Three.js art?", "Some of it. Lilac Dusk, Glow Petals and Grass Field are Three.js. Opal Silk and Perihelion are WebGL shaders, and the rest are drawn with Canvas 2D."],
@@ -191,7 +191,7 @@ export const TOPICS: Topic[] = [
       "These are animated water backgrounds: open sea under a low sun, an ocean of liquid metal, glowing jellyfish-like bodies in black water, koi in a forest pool, and a reef cave full of fish.",
       "In Sunlit Sea the sun follows the cursor, so moving to the right makes it set. In Medusa the cursor stirs the water itself.",
     ],
-    pick: any("sunlit-sea", "opaline", "medusa", "koi-pond", "sunken-cave", "cloud-mirror", "glow-petals", "still-lotus"),
+    pick: any("sunlit-sea", "opaline", "medusa", "blue-swash", "koi-pond", "sunken-cave", "cloud-mirror", "glow-petals", "still-lotus"),
     faqs: [
       ["Which one looks most like a real ocean?", "Sunlit Sea. Its waves move at the speeds real water gives them, with a path of sunlight glittering across the swell. Opaline has the same rolling water made of midnight blue liquid metal."],
       ["Do the water backgrounds loop?", "Yes. Each one also downloads as an MP4 that repeats without a visible jump."],

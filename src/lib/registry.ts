@@ -318,6 +318,17 @@ export const BACKGROUNDS: BackgroundMeta[] = [
     strippedFrom: "nothing to remove — it carried no text",
   },
   {
+    slug: "blue-swash",
+    name: "Blue Swash",
+    family: "water",
+    file: "BlueSwash.tsx",
+    fit: "contain",
+    bg: "#01040a",
+    description:
+      "A night beach from above, its surf alive with glowing plankton. Each breaking wave and each rush of water up the sand flashes electric blue and fades to an afterglow. Drag your cursor through the water and it lights a sparkling trail.",
+    strippedFrom: "nothing to remove — it carried no text",
+  },
+  {
     slug: "koi-pond",
     assets: ["/showcase/koi-wide.avif", "/showcase/koi-tall.avif"],
     name: "Koi Pond",

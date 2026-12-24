@@ -23,7 +23,7 @@ Copy a background and drop it into a container:
 
 ## The library
 
-Fifty-six backgrounds, each with code, a video, a preview clip and a prompt. The full list is
+Fifty-seven backgrounds, each with code, a video, a preview clip and a prompt. The full list is
 `src/lib/registry.ts`. These came from live pages and had something removed:
 
 | Background | From | Taken out |
