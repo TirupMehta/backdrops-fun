@@ -25,6 +25,11 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 
 const named = ({ slug, name }: { slug: string; name: string }) => ({ slug, name });
 
+/* The whole page is one background, picked by the slug, and an unknown slug has to get a real 404 before
+   anything streams. So the slug is read first, not behind a <Suspense> boundary, and the route opts out of
+   Next's instant-navigation check, which would otherwise flag that read in development. */
+export const instant = false;
+
 /* Every background is prerendered. Anything else is answered before the page streams, so it gets a real 404. */
 export default async function Page({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
