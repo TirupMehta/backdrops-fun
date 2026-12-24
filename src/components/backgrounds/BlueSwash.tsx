@@ -151,7 +151,7 @@ void main(){
   float tt=L2>1e-9?clamp(dot(p-uSeg.xy,ab)/L2,0.,1.):0.;
   float d=length(p-(uSeg.xy+ab*tt));
   float hand=exp(-pow(d/.026,2.))*clamp(uSpeed*2.,0.,1.)*uOn;
-  e=max(e*.6,hand*step(.26,h)*(.8+1.1*h2));
+  e=max(e*.6,hand*step(.26,h)*(.5+.4*h2));
   e*=wet;
   g=max(g*wet,vec2(e,e*.55));
   color=vec4(g,0.,1.);
