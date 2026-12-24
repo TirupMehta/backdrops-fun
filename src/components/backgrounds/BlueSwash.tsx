@@ -52,11 +52,11 @@ float phase(float a,float q,float t){
   return q/(LAM*w)+t/PER+.9*noise(vec2(a*2.3,q*1.1-t*.05))+.3*noise(vec2(a*6.1+3.,q*2.6-t*.09))+.2*sin(t*.31+a*1.3);
 }
 // Every wave has its own strength, chosen by which one it is.
-float strength(float ph){ return .4+1.0*hash(vec2(floor(ph),7.3)); }
+float strength(float ph){ return clamp(.15+1.7*noise(vec2(ph*.8,7.3)),.35,1.4); }
 // Where the water reaches. Each crest throws it up the sand, then it slides back.
 float waterline(float a,float t){
-  float ph=phase(a,.1,t)-.9, g=fract(ph);
-  float s=smoothstep(0.,.08,g)*exp(-3.*g)*strength(ph);
+  float ph=phase(a,.1,t)-.9-.2*noise(vec2(a*6.1+3.,.26-t*.09)), g=fract(ph);   // the shore line is smoother than the crests
+  float s=smoothstep(0.,.3,g)*exp(-2.2*g)*(1.-smoothstep(.6,1.,g))*strength(ph);
   return .012+.1*s*(.7+.3*noise(vec2(a*4.+t*.05,2.)));
 }
 float surf(float q){ return smoothstep(.09,.17,q)*(1.-smoothstep(.34,.6,q)); }
@@ -182,42 +182,76 @@ void main(){ vec3 c=texture(uS,vUv).rgb*.2270;
 const SHOW = `${HEAD}
 in vec2 vUv; out vec4 color; uniform sampler2D uG,uB1,uB2;
 ${RAMP}
-void main(){
-  vec2 p=vec2(vUv.x*ASP,vUv.y);
-  float q=shoreQ(p), a=shoreA(p), qw=waterline(a,uT);
-  float water=smoothstep(qw-.003,qw+.003,q);
-  // Sea under a sky with no moon: black-blue, a little less black far out, ripples you can only just see.
-  float far=clamp(q/1.2,0.,1.);
-  vec3 sea=mix(vec3(.0045,.0125,.027),vec3(.0015,.0045,.012),far);
-  sea+=(fbm(p*vec2(7.,9.)+vec2(uT*.04,0.))-.4)*.0045*vec3(.4,.8,1.);
-  float ph=phase(a,q,uT), fr=fract(ph);
-  float crest=smoothstep(.55,.93,fr)*(1.-smoothstep(.93,.99,fr));
-  sea+=crest*strength(ph)*smoothstep(.06,.2,q)*vec3(.006,.016,.03);
-  // Sand, from above: pale warm grey with real grain. Fine speckle at pixel scale, a coarser mottling,
-  // wind ripples that fork and fade instead of running in even stripes, a few dark mineral grains and
-  // bright quartz flecks, and a ragged line of weed and shell where the highest wave stopped.
+// Sand, from above: pale warm grey with real grain. Fine speckle at pixel scale, a coarser mottling,
+// wind ripples that fork and fade, dark mineral grains, quartz flecks, and a ragged line of weed and
+// shell where the highest wave stopped. Seen through shallow water it is the same sand, only wetter.
+vec3 sandAt(vec2 p,float q,float a,float qw){
   float g1=hash(floor(p*760.)), g2=hash(floor(p*250.)+11.);
   float mottle=fbm(p*vec2(46.,38.)+3.);
   float warp=fbm(p*5.+2.)*10.;
   float rip=smoothstep(.35,.95,.5+.5*sin(a*62.+warp+3.*fbm(p*vec2(9.,2.)))) * smoothstep(.3,.7,fbm(p*vec2(6.,3.)+9.));
   float dune=fbm(p*vec2(2.4,3.6)+4.);
   vec3 dry=vec3(.150,.135,.125)*(.55+.55*mottle+.4*(g1-.5)+.2*(g2-.5)+.35*dune);
-  dry*=1.-.28*rip;                                   // ripple troughs sit in shade
-  dry+=vec3(.05,.045,.04)*rip*smoothstep(.4,.9,fbm(p*vec2(30.,8.)));   // and their crests catch the sky
-  dry*=.8+.45*smoothstep(0.,-.6,q);                  // paler up the beach, away from the damp
-  dry=mix(dry,vec3(.015,.014,.016),step(.988,g1)*.9);                  // dark mineral grain
-  dry+=vec3(.16,.17,.2)*step(.9975,hash(floor(p*760.)+5.));            // a fleck of quartz
+  dry*=1.-.28*rip;
+  dry+=vec3(.05,.045,.04)*rip*smoothstep(.4,.9,fbm(p*vec2(30.,8.)));
+  dry*=.8+.45*smoothstep(0.,-.6,q);
+  dry=mix(dry,vec3(.015,.014,.016),step(.988,g1)*.9);
+  dry+=vec3(.16,.17,.2)*step(.9975,hash(floor(p*760.)+5.));
   float dampness=smoothstep(-.28,.015,q);
   vec3 damp=vec3(.040,.040,.050)*(.7+.6*mottle+.3*(g1-.5));
-  // The wet band shines and mirrors the glow of the sky.
   float sheen=smoothstep(-.12,.03,q)*(.45+.55*fbm(p*vec2(5.,9.)+uT*.02));
   vec3 sand=mix(dry,damp,dampness)+vec3(.035,.06,.11)*sheen;
-  // The wrack line: a ragged scatter of dark weed and shell, right where the last big wave stopped.
   float wr=exp(-pow((q+.13+.05*(noise(vec2(a*9.,5.))-.5))/.02,2.))*smoothstep(.5,.75,fbm(vec2(a*55.,q*60.)));
-  sand=mix(sand,vec3(.012,.013,.012),wr*.85);
-  // Lace left by the last wave.
-  sand+=vec3(.03,.045,.065)*exp(-pow((q-qw+.05)/.03,2.))*(.4+.6*fbm(p*vec2(30.,4.)));
-  vec3 col=mix(sand,sea,water);
+  return mix(sand,vec3(.012,.013,.012),wr*.85);
+}
+// Height of the water surface: a long swell and a sharper crest on every wave, lifted out of the
+// flat shallows. Its slope is what the light catches.
+float seaH(vec2 p){
+  float q=shoreQ(p), a=shoreA(p);
+  float ph=phase(a,q,uT), fr=fract(ph);
+  float crest=smoothstep(.5,.93,fr)*(1.-smoothstep(.93,.99,fr));
+  return (.2*sin(6.2832*ph)+crest*strength(ph))*smoothstep(.0,.25,q-waterline(a,uT));
+}
+void main(){
+  vec2 p=vec2(vUv.x*ASP,vUv.y);
+  float q=shoreQ(p), a=shoreA(p), qw=waterline(a,uT);
+  float depth=q-qw;                                // how far past the water's edge, 0 at the edge
+  float water=smoothstep(-.0015,.0015,depth);
+  // Open sea under a sky with no moon: black-blue, a little less black far out.
+  float far=clamp(q/1.2,0.,1.);
+  vec3 sea=mix(vec3(.0045,.0125,.027),vec3(.0015,.0045,.012),far);
+  sea+=(fbm(p*vec2(7.,9.)+vec2(uT*.04,0.))-.4)*.0045*vec3(.4,.8,1.);
+  // The surface has a shape. Light from the upper left lifts the faces that lean toward it and
+  // leaves the others in shade, and a faint sky glints off the steep ones.
+  float e=.004, h0=seaH(p);
+  vec2 sl=vec2(seaH(p+vec2(e,0.))-h0,seaH(p+vec2(0.,e))-h0)/e*.05;
+  vec3 nrm=normalize(vec3(-sl,1.));
+  vec3 L=normalize(vec3(-.55,.5,.65));
+  float lit=dot(nrm,L)-L.z;
+  float glint=pow(max(dot(reflect(-L,nrm),vec3(0.,0.,1.)),0.),26.);
+  float dm=smoothstep(0.,.3,depth);                 // 0 in the thin sheet at the edge, 1 once it is deep
+  // The thin sheet is clear: the wet sand shows through, bent a little by the ripples on top and
+  // darkened and tinted blue by the water above it. Deeper out the sand fades and the sea takes over.
+  vec2 bend=(vec2(fbm(p*vec2(34.,46.)+uT*.12),fbm(p*vec2(46.,34.)-uT*.1))-.5)*.014*(1.-dm);
+  vec3 bed=sandAt(p+bend,min(q,qw-.02),a,qw);
+  float absorb=1.-exp(-depth/.07);
+  bed*=mix(vec3(.85,.9,.95),vec3(.18,.32,.5),absorb);
+  vec3 sheet=mix(bed,sea,smoothstep(.02,.26,depth));
+  sheet+=vec3(.012,.03,.055)*(1.-dm)*(.5+.5*fbm(p*vec2(20.,26.)-uT*.15));   // sky in the film of water
+  vec3 sw=sheet+(vec3(.012,.03,.06)*lit*(.35+dm)+vec3(.05,.08,.12)*glint*dm)*(.4+.6*smoothstep(.0,.12,depth));
+  // Sand above the water: damper and darker the nearer the edge, with a dark seam where it meets the
+  // water, because wet sand drinks the light.
+  vec3 sand=sandAt(p,q,a,qw);
+  float near=exp(-max(qw-q,0.)/.045);
+  sand*=1.-.45*near;
+  sand+=vec3(.012,.026,.05)*exp(-max(qw-q,0.)/.012)*(.5+.5*fbm(vec2(a*30.,q*12.)));   // the last glint of wet
+  // Lace: foam left in loops on the sand and drawn out into threads on the water, thinning with depth.
+  float lace=smoothstep(.5,.72,fbm(vec2(a*48.,q*48.)+vec2(0.,uT*.1)))*(1.-smoothstep(.0,.075,abs(depth)));
+  vec3 foam=vec3(.06,.08,.11)*lace*(.5+.5*fbm(vec2(a*170.,q*170.)));
+  // The rim: a thin bright meniscus where the sheet ends, thick enough to catch the light.
+  float rim=exp(-pow((depth-.003)/.005,2.))*(.25+.75*smoothstep(.3,.8,fbm(vec2(a*38.,uT*.2))));
+  vec3 col=mix(sand,sw,water);
+  col+=foam+vec3(.07,.1,.14)*rim;
   vec2 g=texture(uG,vUv).xy;
   col+=ramp(g)*(.5+.5*water);
   col+=texture(uB1,vUv).rgb*.4+texture(uB2,vUv).rgb*.55;
